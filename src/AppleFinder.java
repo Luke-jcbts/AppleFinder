@@ -52,6 +52,7 @@ public class AppleFinder {
                 matches.clear();
             }
 
+            // A separate 'if' keeps the apple that sets a new best distance from being skipped. 
             if (distance == best) {
                 matches.add(profile);
             }
