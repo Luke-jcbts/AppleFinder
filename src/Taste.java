@@ -1,22 +1,19 @@
 /**
-* Each new Taste object has a shared label, sweetness score, 
-* and tartness score per group. They are final to prevent 
-* reassignment. Multiple apples can refer to the same Taste object. 
-* 
-* Groups are decided based on four custom ranges from 1 to 10,
-* referencing LaBonne's apple taste spectrum.  
-*/
-public final class Taste {
-    public static final Taste VERY_TART = new Taste("Very Tart", 1, 4);
-    public static final Taste BALANCED = new Taste("Balanced (Sweet-Tart)", 2, 3);
-    public static final Taste MILDLY_SWEET = new Taste("Mildly Sweet", 3, 2);
-    public static final Taste VERY_SWEET = new Taste("Very Sweet", 4, 1);
+ * Defines the four taste categories used to compare apple varieties.
+ * Each category was decided based on LaBonne's taste spectrum.
+ */
+public enum Taste {
+    // Each constant lists its display label, sweetness, and tartness. 
+    VERY_TART("Very Tart", 1, 4),
+    BALANCED("Balanced (Sweet-Tart)", 2, 3),
+    MILDLY_SWEET("Mildly Sweet", 3, 2),
+    VERY_SWEET("Very Sweet", 4, 1);
 
     private final String label;
     private final int sweetness;
     private final int tartness;
 
-    private Taste(String label, int sweetness, int tartness) {
+    Taste(String label, int sweetness, int tartness) {
         this.label = label;
         this.sweetness = sweetness;
         this.tartness = tartness;
@@ -34,20 +31,20 @@ public final class Taste {
         return tartness;
     }
 
-    public static Taste[] values() {
-        return new Taste[] { VERY_TART, BALANCED, MILDLY_SWEET, VERY_SWEET };
-    }
-
-    static Taste marker(int position) {
+    public static Taste fromMarkerPosition(int position) {
         if (position < 1 || position > 10) {
             throw new IllegalArgumentException("Marker position must be from 1 to 10.");
         }
+        
+        // Markers run from sweet (1) to tart (10) and are grouped into four rating categories
         if (position <= 2) {
             return VERY_SWEET;
         }
+        
         if (position <= 4) {
             return MILDLY_SWEET;
         }
+        
         if (position <= 6) {
             return BALANCED;
         }
