@@ -3,30 +3,53 @@ import java.io.PrintStream;
 import java.io.UncheckedIOException;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.Scanner;
 
 /**
- * Starts an AppleFinder session using the terminal’s input.
+ * Starts a session using a local CSV file or the online HTML data.
  */
 public class Main {
+    private static final String USAGE = "Usage: java -jar dist/Apple_Finder.jar [--csv <data.csv>]";
+
     public static void main(String[] args) {
         PrintStream out = new PrintStream(System.out, true, StandardCharsets.UTF_8);
         PrintStream err = new PrintStream(System.err, true, StandardCharsets.UTF_8);
 
-        try (HttpClient client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(10))
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
-             Scanner input = new Scanner(System.in, StandardCharsets.UTF_8)) {
-            AppleFinder.run(client, input, out);
+        if (args.length == 1 && args[0].equals("--help")) {
+            out.println(USAGE);
+            out.println("CSV columns: name, taste, description, and optionally source_url.");
+            return;
+        }
+        
+        boolean useCsv = args.length == 2 && args[0].equals("--csv") && !args[1].isBlank();
+        
+        if (args.length != 0 && !useCsv) {
+            err.println(USAGE);
+            System.exit(2);
+            return;
+        }
+
+        try (Scanner input = new Scanner(System.in, StandardCharsets.UTF_8)) {
+            if (useCsv) {
+                AppleFinder.run(Path.of(args[1]), input, out);
+                return;
+            }
+            
+            try (HttpClient client = HttpClient.newBuilder()
+                    .connectTimeout(Duration.ofSeconds(10))
+                    .followRedirects(HttpClient.Redirect.NORMAL)
+                    .build()) {
+                AppleFinder.run(client, input, out);
+            }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            err.println("Thread interrupted while loading source data. Please try again.");
-        } catch (IOException | UncheckedIOException e) {
-            err.println("Could not load source data or read input: " + e.getMessage());
-        } catch (IllegalArgumentException e) {
-            err.println("Could not interpret source data: " + e.getMessage());
+            err.println("Interrupted while loading apple data.");
+            System.exit(1);
+        } catch (IOException | UncheckedIOException | IllegalArgumentException e) {
+            err.println("Could not load data or read input: " + e.getMessage());
+            System.exit(1);
         }
     }
 }
