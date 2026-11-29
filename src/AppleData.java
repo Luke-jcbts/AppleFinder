@@ -57,7 +57,7 @@ public final class AppleData {
         }
 
         Document detail;
-              
+
         try {
             detail = download(client, URI.create(detailUrl));
         } catch (IllegalArgumentException ex) {
@@ -127,9 +127,18 @@ public final class AppleData {
                 .header("Accept", "text/html")
                 .build();
 
-        HttpResponse<String> response = client.send(
-                request,
-                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        HttpResponse<String> response;
+        try {
+            response = client.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            String message = "Could not download " + uri;
+            String reason = e.getMessage();
+            if (reason != null && !reason.isBlank()) {
+                message += " (" + reason + ")";
+            }
+            throw new IOException(message + ". Check your internet connection or use --csv <file> "
+                    + "to load a local file.", e);
+        }
 
         if (response.statusCode() != 200) {
             throw new IOException("HTTP " + response.statusCode() + " from " + uri);
