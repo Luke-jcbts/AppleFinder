@@ -48,10 +48,10 @@ How to actually run the thing, with examples.
 
 ### MVP scope 
 
-- HttpsRequest HTML data from the Apples from New York website and parses the data with jsoup
+- HttpsRequest HTML data from the Apples from New York website and parses the data with jsoup 
 - Asks for user preferences in the terminal; handles exceptions 
 - Recommends the closest matching varieties based on parsed data 
-- Displays the variety’s name, taste, and description, along with its source URL when available
+- Prints the selected variety’s name, taste, and web description, along with the source URL when available.
 
 ### Planned Features 
 
