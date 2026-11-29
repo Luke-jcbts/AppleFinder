@@ -49,7 +49,6 @@ How to actually run the thing, with examples.
 ### MVP scope 
 
 - HttpsRequest HTML data from the Apples from New York website and parses the data with jsoup
-- Reads local CSV files with Apache Commons CSV
 - Asks for user preferences in the terminal; handles exceptions 
 - Recommends the closest matching varieties based on parsed data 
 - Displays the variety’s name, taste, and description, along with its source URL when available
