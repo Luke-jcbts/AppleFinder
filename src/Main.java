@@ -19,12 +19,13 @@ public class Main {
 
         if (args.length == 1 && args[0].equals("--help")) {
             out.println(USAGE);
-            out.println("CSV columns: name, taste, description, and optionally source_url.");
+            out.println("Required CSV columns: name, taste, description.");
+            out.println("The source_url column may be omitted or left blank.");
             return;
         }
-        
+
         boolean useCsv = args.length == 2 && args[0].equals("--csv") && !args[1].isBlank();
-        
+
         if (args.length != 0 && !useCsv) {
             err.println(USAGE);
             System.exit(2);
@@ -36,7 +37,7 @@ public class Main {
                 AppleFinder.run(Path.of(args[1]), input, out);
                 return;
             }
-            
+
             try (HttpClient client = HttpClient.newBuilder()
                     .connectTimeout(Duration.ofSeconds(10))
                     .followRedirects(HttpClient.Redirect.NORMAL)
@@ -44,6 +45,7 @@ public class Main {
                 AppleFinder.run(client, input, out);
             }
         } catch (InterruptedException e) {
+            // An interrupted request clears the thread's interrupt flag. Restore it before exiting. 
             Thread.currentThread().interrupt();
             err.println("Interrupted while loading apple data.");
             System.exit(1);
