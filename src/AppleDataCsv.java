@@ -14,12 +14,13 @@ import org.apache.commons.csv.CSVRecord;
 import org.apache.commons.io.input.BOMInputStream;
 
 /**
- * Builds taste profiles from a UTF-8 CSV file. 
+ * Builds taste profiles from a UTF-8 CSV file.
  *
- * Requires a name, taste, and description column.  
- * The source_url column is optional and may be left empty. 
- * 
- * Example csv dataset provided in the 'data' folder.
+ * The required columns are name, taste, and description.
+ * The source_url column is optional and may be left empty.
+ *
+ * Add --csv <file> to the end of the command line, where
+ * <file> is the path to your CSV file. 
  */
 final class AppleDataCsv {
     static List<TasteProfile> loadProfiles(Path file) throws IOException {
@@ -57,7 +58,7 @@ final class AppleDataCsv {
         List<String> columns = new ArrayList<>();
 
         for (String heading : header) {
-            String col = heading.strip().toLowerCase(Locale.ROOT);
+            String col = heading.strip().toLowerCase(Locale.ROOT); 
 
             if (col.isEmpty()) {
                 throw new IOException("CSV column name is empty.");
@@ -79,6 +80,7 @@ final class AppleDataCsv {
 
     private static TasteProfile readProfile(List<String> header, CSVRecord row, int record)
             throws IOException {
+        // A row (variety) should have the same number of fields as the header has columns. 
         if (row.size() != header.size()) {
             throw new IOException("CSV record " + record + " has " + row.size()
                     + " fields. Expected " + header.size() + ".");
@@ -87,6 +89,7 @@ final class AppleDataCsv {
         String name = row.get(header.indexOf("name")).strip();
         String description = row.get(header.indexOf("description")).strip();
 
+        // name and description are required columns, so they cannot be empty. 
         if (name.isEmpty() || description.isEmpty()) {
             throw new IOException("CSV record " + record + " needs both a name and a description.");
         }
@@ -94,13 +97,16 @@ final class AppleDataCsv {
         String tasteText = row.get(header.indexOf("taste")).strip();
         Taste taste = parseTaste(tasteText, record);
         int urlColumn = header.indexOf("source_url");
-        String url = urlColumn < 0 ? "" : row.get(urlColumn).strip();
+
+        // Initializing an Apple object requires a url, so we need to check whether the source_url column is empty.
+        String url = urlColumn < 0 ? "" : row.get(urlColumn).strip();  
+                
         return new TasteProfile(new Apple(name, url, description), taste);
     }
 
     private static Taste parseTaste(String text, int record) throws IOException {
         for (Taste t : Taste.values()) {
-            // Accepts the enum name or display label and ignores case.
+            // Accepts the enum name and display label; ignores case.
             if (t.name().equalsIgnoreCase(text.replace(' ', '_'))
                     || t.getLabel().equalsIgnoreCase(text)) {
                 return t;
