@@ -11,8 +11,12 @@ description that contains information about its taste and other interesting fact
 
 ## How It Works
 
-A paragraph or a few bullets explaining what the software does at a
-high level. If you have a diagram, embed it here:
+- On run, the program loads HTML data from the Apples from New York website, or from a local CSV file when started with --csv
+- The HTML/CSV parsers read and construct "profiles" for each fetched apple variety, which hold all their information
+- The finder uses these profiles (stored in memory) and compares them with the user's preferences
+- If there is an exact match, the finder returns that match's description. If not, the finder prints out a numbered list showing all equally close matches
+- If there are multiple matches, the user may choose which description to read by typing in the corresponding number
+- The program runs until the user quits the application or a startup error occurs
 
 ![System diagram](docs/AppleFinder.pdf)
 
