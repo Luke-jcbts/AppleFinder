@@ -1,6 +1,6 @@
 /**
-* Stores the user's preferred sweetness and tartness levels, each from 1 to 4. 
-*/ 
+ * Holds the user's sweetness and tartness preferences, each from 1 to 4.
+ */
 public final class Preferences {
     private final int sweetness;
     private final int tartness;
