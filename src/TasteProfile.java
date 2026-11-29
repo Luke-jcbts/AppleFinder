@@ -1,6 +1,6 @@
 /**
-* Pairs an apple variety with its taste group to create a profile.  
-*/
+ * Pairs an Apple with its Taste to create a profile.
+ */
 public final class TasteProfile {
     private final Apple apple;
     private final Taste taste;
