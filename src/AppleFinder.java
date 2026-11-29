@@ -13,7 +13,7 @@ import java.util.Scanner;
  */
 public class AppleFinder {
     private static final int OUTPUT_WIDTH = 80;
-    private static final int QUIT = 0; // Menu choices starts at 1, so readNumber() returns 0 for quit or end of input. 
+    private static final int QUIT = 0; // Menu choices starts at 1, so readNumber() returns 0 for quit or end of input.
     private static final URI APPLES_FROM_NEW_YORK = URI.create("https://www.applesfromny.com/varieties/");
 
     public static void run(HttpClient client, Scanner in, PrintStream out)
@@ -104,7 +104,7 @@ public class AppleFinder {
                 if (choice == QUIT) {
                     break;
                 }
-                
+
                 printDescription(matches.get(choice - 1), out);
             }
         }
@@ -121,7 +121,7 @@ public class AppleFinder {
                 taste.getLabel(), taste.getSweetness(), taste.getTartness());
 
         String url = apple.getPageUrl();
-        
+
         if (url.isEmpty()) {
             out.println("Description:");
         } else {
@@ -166,7 +166,7 @@ public class AppleFinder {
             if (end <= 0) {
                 end = limit;
             }
-            
+
             lines.add(remaining.substring(0, end));
             remaining = remaining.substring(end).stripLeading();
         }
@@ -177,7 +177,7 @@ public class AppleFinder {
         return List.copyOf(lines);
     }
 
-    private static int readNumber(Scanner in, PrintStream out, String prompt, 
+    private static int readNumber(Scanner in, PrintStream out, String prompt,
                                   int max, String quitAction) throws IOException {
         while (true) {
             out.printf("%s (1-%d, or q to %s): ", prompt, max, quitAction);
@@ -191,7 +191,7 @@ public class AppleFinder {
             }
 
             String answer = in.nextLine().strip();
-            
+
             if (answer.equalsIgnoreCase("q") || answer.equalsIgnoreCase("quit")) {
                 return QUIT;
             }
@@ -204,7 +204,7 @@ public class AppleFinder {
             } catch (NumberFormatException e) {
                 // Use the same retry message for Text and out-of-range numbers.
             }
-            out.printf("Please enter a whole number from 1 to %d, or q to %s.%n", 
+            out.printf("Please enter a whole number from 1 to %d, or q to %s.%n",
                        max, quitAction);
         }
     }
