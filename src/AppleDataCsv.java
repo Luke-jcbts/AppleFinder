@@ -27,8 +27,9 @@ final class AppleDataCsv {
         // Let validateHeader report blank column names along with the other header errors.
         CSVFormat format = CSVFormat.DEFAULT.builder().setHeader().setAllowMissingColumnNames(true).get();
 
-        int records = 1; // The header is the first record, even when a field spans multiple lines.
+        int records = 1; // The header is the first record. A quoted field can span multiple lines in one record. 
 
+        // Removes an invisible marker (\uFEFF) that some programs, including Excel, may add at the beginning of a UTF-8 CSV file.  
         try (Reader in = new InputStreamReader(BOMInputStream.builder().setPath(file).get(),
                      StandardCharsets.UTF_8.newDecoder());
              CSVParser csv = format.parse(in)) {
@@ -63,7 +64,8 @@ final class AppleDataCsv {
             if (col.isEmpty()) {
                 throw new IOException("CSV column name is empty.");
             }
-
+            
+            // After normalization, headings like "Name" and " name " refer to the same column.
             if (columns.contains(col)) {
                 throw new IOException("Duplicate CSV column: " + col);
             }
@@ -80,7 +82,7 @@ final class AppleDataCsv {
 
     private static TasteProfile readProfile(List<String> header, CSVRecord row, int record)
             throws IOException {
-        // A row (variety) should have the same number of fields as the header has columns. 
+        // The header determines how many fields to expect per row. 
         if (row.size() != header.size()) {
             throw new IOException("CSV record " + record + " has " + row.size()
                     + " fields. Expected " + header.size() + ".");
@@ -96,9 +98,9 @@ final class AppleDataCsv {
 
         String tasteText = row.get(header.indexOf("taste")).strip();
         Taste taste = parseTaste(tasteText, record);
-        int urlColumn = header.indexOf("source_url");
 
-        // Initializing an Apple object requires a url, so we need to check whether the source_url column is empty.
+        // Initializing an Apple object requires the url, so we need to check whether the source_url is missing.
+        int urlColumn = header.indexOf("source_url");
         String url = urlColumn < 0 ? "" : row.get(urlColumn).strip();  
                 
         return new TasteProfile(new Apple(name, url, description), taste);
