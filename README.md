@@ -12,10 +12,10 @@ description that contains information about its taste and other interesting fact
 
 - On run, the program loads HTML data from the Apples from New York website, or from a local CSV file when started with --csv
 - The HTML/CSV parsers read and construct "profiles" for each fetched apple variety, which hold all their information
+- A profile stores a variety's name, taste category, description, and source URL when available
 - The finder uses these profiles (stored in memory) and compares them with the user's preferences
-- If there is an exact match, the finder returns that match's description. If not, the finder prints out a numbered list showing all equally close matches
-- If there are multiple matches, the user may choose which description to read by typing in the corresponding number
-- The program runs until the user quits the application or a startup error occurs
+- It prints out a numbered list showing all matches tied for the lowest score. The user enters a variety's number to read its description
+- Entering `q` at the variety menu returns to the preference prompts. Entering `q` again (at the preference prompt) exits the program.
 
 ![System diagram](docs/Flowchart.pdf)
 
@@ -151,10 +151,10 @@ java -jar dist/Apple_Finder.jar --csv tests/apples.csv
 
 ### MVP scope 
 
-- HttpsRequest HTML data from the Apples from New York website and parses the data with jsoup 
-- Asks for user preferences in the terminal; handles exceptions 
-- Recommends the closest matching varieties based on parsed data 
-- Prints the selected variety’s name, taste, and web description, along with the source URL when available.
+- [x] HttpsRequest HTML data from the Apples from New York website and parses the data with jsoup 
+- [x] Asks for user preferences in the terminal; handles exceptions 
+- [x] Recommends the closest matching varieties based on parsed data 
+- [x] Prints the selected variety’s name, taste, and web description, along with the source URL when available.
 
 ### Planned Features 
 
