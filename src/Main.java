@@ -45,7 +45,7 @@ public class Main {
                 AppleFinder.run(client, input, out);
             }
         } catch (InterruptedException e) {
-            // An interrupted request clears the thread's interrupt flag. Restore it before exiting. 
+            // An interrupted request clears the thread's interrupt flag. Restore it before exiting.
             Thread.currentThread().interrupt();
             err.println("Interrupted while loading apple data.");
             System.exit(1);
