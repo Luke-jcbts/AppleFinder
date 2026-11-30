@@ -64,51 +64,20 @@ git clone https://github.com/Luke-jcbts/AppleFinder.git
 cd AppleFinder
 ```
 
-Run the remaining commands from the AppleFinder (project) folder. 
-
-### 3. Download the libraries
-
-The public repo contains the Java sources. Download these libraries once per clone. jsoup reads the online HTML, Apache Commons CSV, IO, and Codec support CSV loading.
-
-```bash
-mkdir -p lib
-
-curl -fL -o lib/jsoup-1.24.1.jar "https://repo.maven.apache.org/maven2/org/jsoup/jsoup/1.24.1/jsoup-1.24.1.jar"
-curl -fL -o lib/commons-csv-1.14.1.jar "https://repo.maven.apache.org/maven2/org/apache/commons/commons-csv/1.14.1/commons-csv-1.14.1.jar"
-curl -fL -o lib/commons-io-2.20.0.jar "https://repo.maven.apache.org/maven2/commons-io/commons-io/2.20.0/commons-io-2.20.0.jar"
-curl -fL -o lib/commons-codec-1.19.0.jar "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.19.0/commons-codec-1.19.0.jar"
-```
+The public repo contains the Java sources and the required libraries. jsoup reads the online HTML, Apache Commons CSV, IO, and Codec support CSV loading.
 
 ## Usage
 
-Open a terminal in the AppleFinder folder and check that it contains src/ and lib/ with ```ls -la ```. Type in bash
+Open a terminal and cd into the AppleFinder folder. Type in bash
 
 ```bash
 java -cp "lib/*" src/Main.java
 ```
 
-This runs the program with the online HTML data. You cannot run the HTML data if you  do not have internet connection. To run it with a local CSV file, use the ```apples.csv``` data in the project folder
-
-```csv
-name,taste,description
-Gala,MILDLY_SWEET,"Crisp, with a mild sweetness."
-Granny Smith,VERY_TART,Sharp and tart.
-Golden Delicious,MILDLY_SWEET,A mellow yellow apple with a gentle sweetness.
-Red Delicious,MILDLY_SWEET,A deep red apple with a mild flavor and little tang.
-Bramley,VERY_TART,"A sharp cooking apple that softens into a tangy sauce."
-Paula Red,VERY_TART,An early-season apple with a tart bite.
-Honeycrisp,BALANCED,"A juicy apple with a crunch and a mix of sweetness and tang."
-Empire,BALANCED,A firm apple with a sweet first bite and a tart finish.
-Jonagold,BALANCED,A touch of acidity balances its honeyed flavor.
-Fuji,VERY_SWEET,"Dense, crisp flesh with a pronounced sweetness."
-Ambrosia,VERY_SWEET,A sweet apple with a honey-like flavor and little acidity.
-SnapDragon,VERY_SWEET,A crunchy apple with a sweet flavor and a hint of spice.
-```
-
-and run:
+This runs the program with the online HTML data. You cannot run the HTML data if you  do not have internet connection. To run it with a local CSV file, use the ```apples.csv``` data in the tests folder:
 
 ```bash
-java -cp "lib/*" src/Main.java --csv apples.csv
+java -cp "lib/*" src/Main.java --csv tests/apples.csv
 ```
 
 Here's an example session with the CSV data. ```[]``` denotes user input. 
@@ -170,12 +139,12 @@ Alternatively, you can also run the program using the fat JAR file in dist. The 
 
 ***HTML***
 ```bash
-java -jar Apple_Finder.jar
+java -jar dist/Apple_Finder.jar
 ```
 
 **CSV**
 ```bash
-java -jar Apple_Finder.jar --csv apples.csv
+java -jar dist/Apple_Finder.jar --csv tests/apples.csv
 ```
 
 ## Roadmap
