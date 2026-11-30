@@ -163,6 +163,10 @@ java -jar dist/Apple_Finder.jar --csv tests/apples.csv
 - [ ] Image of apple variety in description
 - [x] Support for CSV data type
 
+## Demo
+
+[Video](https://youtu.be/9Z-E9svGlbk)
+
 ## Author
 
 Luke Li, [my GitHub](https://github.com/Luke-jcbts)
