@@ -1,7 +1,6 @@
 # Project AppleFinder
 
-A Java program that generates a description of the recommended apple variety in the terminal 
-based on user preferences and data pulled from a local CSV or online HTML source. 
+A Java program that recommends apple varieties in the terminal based on user preferences and generates a description for the recommended variety.
 
 ## The Problem
 
