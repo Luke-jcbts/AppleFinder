@@ -18,7 +18,7 @@ description that contains information about its taste and other interesting fact
 - If there are multiple matches, the user may choose which description to read by typing in the corresponding number
 - The program runs until the user quits the application or a startup error occurs
 
-![System diagram](docs/AppleFinder.pdf)
+![System diagram](docs/Flowchart.pdf)
 
 ## Tech Stack
 
