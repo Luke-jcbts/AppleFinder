@@ -82,10 +82,101 @@ curl -fL -o lib/commons-codec-1.19.0.jar "https://repo.maven.apache.org/maven2/c
 
 ## Usage
 
-How to actually run the thing, with examples.
+Open a terminal in the AppleFinder folder and check that it contains src/ and lib/ with ```ls -la ```. Type in bash
 
 ```bash
-./backup.sh ~/Documents
+java -cp "lib/*" src/Main.java
+```
+
+This runs the program with the online HTML data. You cannot run the HTML data if you  do not have internet connection. To run it with a local CSV file, use the ```apples.csv``` data in the project folder
+
+```csv
+name,taste,description
+Gala,MILDLY_SWEET,"Crisp, with a mild sweetness."
+Granny Smith,VERY_TART,Sharp and tart.
+Golden Delicious,MILDLY_SWEET,A mellow yellow apple with a gentle sweetness.
+Red Delicious,MILDLY_SWEET,A deep red apple with a mild flavor and little tang.
+Bramley,VERY_TART,"A sharp cooking apple that softens into a tangy sauce."
+Paula Red,VERY_TART,An early-season apple with a tart bite.
+Honeycrisp,BALANCED,"A juicy apple with a crunch and a mix of sweetness and tang."
+Empire,BALANCED,A firm apple with a sweet first bite and a tart finish.
+Jonagold,BALANCED,A touch of acidity balances its honeyed flavor.
+Fuji,VERY_SWEET,"Dense, crisp flesh with a pronounced sweetness."
+Ambrosia,VERY_SWEET,A sweet apple with a honey-like flavor and little acidity.
+SnapDragon,VERY_SWEET,A crunchy apple with a sweet flavor and a hint of spice.
+```
+
+and run:
+
+```bash
+java -cp "lib/*" src/Main.java --csv apples.csv
+```
+
+Here's an example session with the CSV data. ```[]``` denotes user input. 
+
+```
+Welcome to Apple Finder!
+Loading...
+Preferred sweetness (1-4, or q to exit AppleFinder): [4]
+Preferred tartness (1-4, or q to exit AppleFinder): [1]
+
+Your preferences: sweetness 4/4, tartness 1/4.
+Equally close matches:
+1. Fuji
+2. Ambrosia
+3. SnapDragon
+Choose a variety to read about (1-3, or q to return to preferences): [1]
+
+Recommended variety: Fuji
+Taste: Very Sweet (sweetness 4/4, tartness 1/4).
+Description:
+Dense, crisp flesh with a pronounced sweetness.
+
+Choose a variety to read about (1-3, or q to return to preferences): [q]
+Preferred sweetness (1-4, or q to exit AppleFinder): [q]
+Thank you!
+```
+
+Example session with the HTML data. This version uses the web description for varieties. The lines fit to the size of the terminal window. Again, ```[]``` denotes user input. 
+
+```
+Welcome to Apple Finder!
+Loading...
+Preferred sweetness (1-4, or q to exit AppleFinder): [4]
+Preferred tartness (1-4, or q to exit AppleFinder): [1]
+
+Your preferences: sweetness 4/4, tartness 1/4.
+Equally close matches:
+1. Cameo
+2. Evercrisp®
+3. Fuji
+4. Honeycrisp
+Choose a variety to read about (1-4, or q to return to preferences): [3]
+
+Recommended variety: Fuji
+Taste: Very Sweet (sweetness 4/4, tartness 1/4).
+Description (https://www.applesfromny.com/varieties/fuji/):
+Fuji apples have it all – they’re super sweet, wildly juicy, extremely crisp, and ideal for
+snacking. This Japanese apple has American parents, Red Delicious and Ralls Janet, an antiqu
+e apple that goes back to the days of Thomas Jefferson and 1793.
+
+Choose a variety to read about (1-4, or q to return to preferences): [q]
+Preferred sweetness (1-4, or q to exit AppleFinder): [q]
+Thank you!
+```
+
+### Fat JAR 
+
+Alternatively, you can also run the program using the fat JAR file in dist. The bash commands are the same for each platform. 
+
+***HTML***
+```bash
+java -jar Apple_Finder.jar
+```
+
+**CSV**
+```bash
+java -jar Apple_Finder.jar --csv apples.csv
 ```
 
 ## Roadmap
