@@ -30,6 +30,7 @@ public final class AppleData {
             String name = heading.text();
             Taste taste = readTaste(variety, name);
 
+            // A variety without a recognized marker has no ratings to compare with the user's preferences.
             if (taste != null) {
                 Apple apple = readApple(client, variety, name);
                 profiles.add(new TasteProfile(apple, taste));
@@ -39,7 +40,7 @@ public final class AppleData {
         if (profiles.isEmpty()) {
             throw new IOException("No valid markers found on " + doc.location());
         }
-        return List.copyOf(profiles);
+        return profiles;
     }
 
     private static Apple readApple(HttpClient client, Element variety, String name)
@@ -75,6 +76,7 @@ public final class AppleData {
         List<String> paragraphs = new ArrayList<>();
 
         if (heading != null) {
+            // The next heading starts a different section of the page and ends the variety description.
             for (Element sibling : heading.nextElementSiblings()) {
                 if (sibling.is("h1, h2, h3, h4, h5, h6")) {
                     break;
@@ -106,14 +108,15 @@ public final class AppleData {
 
         for (Element icon : variety.select(".sweet-tart-scale .scale-icon")) {
             for (int position = 1; position <= 10; position++) {
-                // Maps the position marker (icon) on the page to a taste category.
+                // The position is encoded in a CSS class such as "scale-3".
                 if (icon.hasClass("scale-" + position)) {
-                    Taste group = Taste.fromMarkerPosition(position);
+                    Taste markerTaste = Taste.fromMarkerPosition(position);
 
-                    if (taste != null && taste != group) {
+                    // Multiple markers are usable if they agree on the same taste category.
+                    if (taste != null && taste != markerTaste) {
                         throw new IOException("Conflicting position markers for " + name);
                     }
-                    taste = group;
+                    taste = markerTaste;
                 }
             }
         }
@@ -133,6 +136,7 @@ public final class AppleData {
         } catch (IOException e) {
             String message = "Could not download " + uri;
             String reason = e.getMessage();
+
             if (reason != null && !reason.isBlank()) {
                 message += " (" + reason + ")";
             }
