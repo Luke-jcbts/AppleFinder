@@ -14,22 +14,17 @@ import org.apache.commons.csv.CSVRecord;
 import org.apache.commons.io.input.BOMInputStream;
 
 /**
- * Builds taste profiles from a UTF-8 CSV file.
- *
- * The required columns are name, taste, and description.
- * The source_url column is optional and may be left empty.
- *
- * Add --csv <file> to the end of the command line, where
- * <file> is the path to your CSV file. 
+ * Loads name, taste, and description from a UTF-8 CSV. The source_url column is optional.
  */
 final class AppleDataCsv {
     static List<TasteProfile> loadProfiles(Path file) throws IOException {
         // Let validateHeader report blank column names along with the other header errors.
         CSVFormat format = CSVFormat.DEFAULT.builder().setHeader().setAllowMissingColumnNames(true).get();
 
-        int records = 1; // The header is the first record. A quoted field can span multiple lines in one record. 
+        // Count CSV records, including the header, because a quoted field can span lines.
+        int recordNumber = 1;
 
-        // Removes an invisible marker (\uFEFF) that some programs, including Excel, may add at the beginning of a UTF-8 CSV file.  
+        // Skip an optional byte-order mark so it doesn't become part of the first column name.
         try (Reader in = new InputStreamReader(BOMInputStream.builder().setPath(file).get(),
                      StandardCharsets.UTF_8.newDecoder());
              CSVParser csv = format.parse(in)) {
@@ -37,17 +32,17 @@ final class AppleDataCsv {
             List<TasteProfile> profiles = new ArrayList<>();
 
             for (CSVRecord row : csv) {
-                records++;
-                profiles.add(readProfile(header, row, records));
+                recordNumber++;
+                profiles.add(readProfile(header, row, recordNumber));
             }
 
             if (profiles.isEmpty()) {
                 throw new IOException("The CSV needs at least one variety below the header.");
             }
-            return List.copyOf(profiles);
+            return profiles;
         } catch (UncheckedIOException e) {
             // Commons CSV wraps read errors that happen while advancing the for-each loop.
-            throw new IOException("CSV record " + (records + 1) + ": " + e.getCause().getMessage(), e.getCause());
+            throw new IOException("CSV record " + (recordNumber + 1) + ": " + e.getCause().getMessage(), e.getCause());
         }
     }
 
@@ -59,17 +54,17 @@ final class AppleDataCsv {
         List<String> columns = new ArrayList<>();
 
         for (String heading : header) {
-            String col = heading.strip().toLowerCase(Locale.ROOT); 
+            String columnName = heading.strip().toLowerCase(Locale.ROOT);
 
-            if (col.isEmpty()) {
+            if (columnName.isEmpty()) {
                 throw new IOException("CSV column name is empty.");
             }
-            
+
             // After normalization, headings like "Name" and " name " refer to the same column.
-            if (columns.contains(col)) {
-                throw new IOException("Duplicate CSV column: " + col);
+            if (columns.contains(columnName)) {
+                throw new IOException("Duplicate CSV column: " + columnName);
             }
-            columns.add(col);
+            columns.add(columnName);
         }
 
         for (String column : List.of("name", "taste", "description")) {
@@ -80,41 +75,38 @@ final class AppleDataCsv {
         return columns;
     }
 
-    private static TasteProfile readProfile(List<String> header, CSVRecord row, int record)
+    private static TasteProfile readProfile(List<String> header, CSVRecord row, int recordNumber)
             throws IOException {
-        // The header determines how many fields to expect per row. 
         if (row.size() != header.size()) {
-            throw new IOException("CSV record " + record + " has " + row.size()
+            throw new IOException("CSV record " + recordNumber + " has " + row.size()
                     + " fields. Expected " + header.size() + ".");
         }
 
         String name = row.get(header.indexOf("name")).strip();
         String description = row.get(header.indexOf("description")).strip();
 
-        // name and description are required columns, so they cannot be empty. 
         if (name.isEmpty() || description.isEmpty()) {
-            throw new IOException("CSV record " + record + " needs both a name and a description.");
+            throw new IOException("CSV record " + recordNumber + " needs both a name and a description.");
         }
 
-        String tasteText = row.get(header.indexOf("taste")).strip();
-        Taste taste = parseTaste(tasteText, record);
+        String text = row.get(header.indexOf("taste")).strip();
+        Taste taste = parseTaste(text, recordNumber);
 
-        // Initializing an Apple object requires the url, so we need to check whether the source_url is missing.
         int urlColumn = header.indexOf("source_url");
-        String url = urlColumn < 0 ? "" : row.get(urlColumn).strip();  
-                
-        return new TasteProfile(new Apple(name, url, description), taste);
+        String sourceUrl = urlColumn < 0 ? "" : row.get(urlColumn).strip();
+
+        return new TasteProfile(new Apple(name, sourceUrl, description), taste);
     }
 
-    private static Taste parseTaste(String text, int record) throws IOException {
-        for (Taste t : Taste.values()) {
-            // Accepts the enum name and display label; ignores case.
-            if (t.name().equalsIgnoreCase(text.replace(' ', '_'))
-                    || t.getLabel().equalsIgnoreCase(text)) {
-                return t;
+    private static Taste parseTaste(String text, int recordNumber) throws IOException {
+        String enumName = text.replace(' ', '_');
+
+        for (Taste taste : Taste.values()) {
+            if (taste.name().equalsIgnoreCase(enumName) || taste.getLabel().equalsIgnoreCase(text)) {
+                return taste;
             }
         }
-        throw new IOException("CSV record " + record + " has unknown taste '" + text
+        throw new IOException("CSV record " + recordNumber + " has unknown taste '" + text
                 + "'. Use an enum name or valid display label.");
     }
 }
