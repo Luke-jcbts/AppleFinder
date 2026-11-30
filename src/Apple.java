@@ -23,9 +23,4 @@ public final class Apple {
     public String getDescription() {
         return description;
     }
-
-    @Override
-    public String toString() {
-        return String.format("[%s, %s, %s]", name, pageUrl, description);
-    }
 }
