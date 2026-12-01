@@ -165,7 +165,7 @@ java -jar dist/Apple_Finder.jar --csv tests/apples.csv
 
 ## Demo
 
-[Video](https://youtu.be/9Z-E9svGlbk)
+[Video](https://youtu.be/7ahkwLJQuWc)
 
 ## Author
 
